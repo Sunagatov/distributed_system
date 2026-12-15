@@ -1,0 +1,107 @@
+name: registration-demo
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD to a disposable database and broker password}
+      POSTGRES_DB: customer
+    volumes:
+    - ./release-init.sql:/docker-entrypoint-initdb.d/01-create.sql:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -h 127.0.0.1 -U postgres -d customer
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  broker:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: demo
+      RABBITMQ_DEFAULT_PASS: ${DEMO_PASSWORD:?Set DEMO_PASSWORD to a disposable database and broker password}
+    healthcheck:
+      test:
+      - CMD
+      - rabbitmq-diagnostics
+      - -q
+      - ping
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  zipkin:
+    image: openzipkin/zipkin:3
+    ports:
+    - 127.0.0.1:9411:9411
+  customer:
+    image: ghcr.io/sunagatov/distributed-system-customer:2026.12.15
+    ports:
+    - 127.0.0.1:8080:8080
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/customer
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD to a disposable database and broker password}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      CLIENTS_FRAUD_URL: http://fraud:8081
+      CLIENTS_CUSTOMER_URL: http://customer:8080
+      CLIENTS_NOTIFICATION_URL: http://notification:8082
+      SPRING_RABBITMQ_ADDRESSES: broker:5672
+      SPRING_RABBITMQ_USERNAME: demo
+      SPRING_RABBITMQ_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD to a disposable database and broker password}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      broker:
+        condition: service_healthy
+  fraud:
+    image: ghcr.io/sunagatov/distributed-system-fraud:2026.12.15
+    ports:
+    - 127.0.0.1:8081:8081
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fraud
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD to a disposable database and broker password}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      CLIENTS_FRAUD_URL: http://fraud:8081
+      CLIENTS_CUSTOMER_URL: http://customer:8080
+      CLIENTS_NOTIFICATION_URL: http://notification:8082
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+  notification:
+    image: ghcr.io/sunagatov/distributed-system-notification:2026.12.15
+    ports:
+    - 127.0.0.1:8082:8082
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD to a disposable database and broker password}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      CLIENTS_FRAUD_URL: http://fraud:8081
+      CLIENTS_CUSTOMER_URL: http://customer:8080
+      CLIENTS_NOTIFICATION_URL: http://notification:8082
+      SPRING_RABBITMQ_ADDRESSES: broker:5672
+      SPRING_RABBITMQ_USERNAME: demo
+      SPRING_RABBITMQ_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD to a disposable database and broker password}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      broker:
+        condition: service_healthy
+  eureka-server:
+    image: ghcr.io/sunagatov/distributed-system-eureka-server:2026.12.15
+    ports:
+    - 127.0.0.1:8761:8761
+    environment:
+      SPRING_ZIPKIN_BASE_URL: http://zipkin:9411

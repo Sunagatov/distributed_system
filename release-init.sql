@@ -1,0 +1,2 @@
+CREATE DATABASE fraud;
+CREATE DATABASE notification;

@@ -5,9 +5,9 @@ spring:
   application:
     name: customer
   datasource:
-    password: password
+    password: ${SPRING_DATASOURCE_PASSWORD}
     url: jdbc:postgresql://localhost:5432/customer
-    username: zufarscode
+    username: ${SPRING_DATASOURCE_USERNAME}
   jpa:
     hibernate:
       ddl-auto: create-drop
