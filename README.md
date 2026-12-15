@@ -1,12 +1,32 @@
-# Distributed System
+<div align="center">
+  <h1>Distributed System</h1>
+  <p><strong>🧩 Trace registration, fraud checks and notification delivery across Java microservices.</strong></p>
+  <p>
+    <a href="#architecture">🏗️ Architecture</a> ·
+    <a href="#local-setup">🚀 Local setup</a> ·
+    <a href="#api-entry-points">📖 API</a> ·
+    <a href="https://github.com/Sunagatov/distributed_system/issues">🐛 Issues</a>
+  </p>
+  <p>
+    <a href="pom.xml"><img alt="Java" src="https://img.shields.io/badge/Java-B45309?style=flat-square"></a>
+    <a href="amqp"><img alt="RabbitMQ" src="https://img.shields.io/badge/RabbitMQ-106C70?style=flat-square"></a>
+  </p>
+  <p>
+    <a href="https://buymeacoffee.com/lucky_1uck">
+      <img src="https://img.shields.io/badge/Support_the_project-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Support the project" width="260" height="40">
+    </a>
+  </p>
+</div>
 
-A Java microservices learning project covering customer registration, fraud checks, service discovery and notifications.
+## 🔀 Follow the service boundaries
 
-<p>
-  <a href="https://buymeacoffee.com/lucky_1uck">
-    <img src="https://img.shields.io/badge/Support_the_project-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Support the project" width="260" height="40">
-  </a>
-</p>
+| Flow | Start here | Follow the call |
+| --- | --- | --- |
+| Register a customer | [Customer controller](customer/src/main/java/com/zufarscode/customer/CustomerController.java) | [Customer service](customer/src/main/java/com/zufarscode/customer/CustomerService.java) saves the registration and invokes [the fraud client](clients/src/main/java/com/zufarscode/clients/fraud/FraudClient.java) |
+| Check a customer | [Fraud controller](fraud/src/main/java/com/zufarscode/fraud/FraudController.java) | [Fraud service](fraud/src/main/java/com/zufarscode/fraud/FraudCheckService.java) handles the decision |
+| Deliver a notification | [HTTP endpoint](notification/src/main/java/com/zufarscode/notification/NotificationController.java) or [RabbitMQ consumer](notification/src/main/java/com/zufarscode/notification/rabbitmq/NotificationConsumer.java) | Exercise delivery separately from registration |
+
+A successful registration alone does not prove that a notification was sent. Check the two paths independently.
 
 ## Architecture
 
