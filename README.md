@@ -12,11 +12,30 @@
     <a href="amqp"><img alt="RabbitMQ" src="https://img.shields.io/badge/RabbitMQ-106C70?style=flat-square"></a>
   </p>
   <p>
+    <a href="https://github.com/Sunagatov/distributed_system/releases/latest"><img src="https://img.shields.io/github/v/release/Sunagatov/distributed_system?style=flat-square&amp;logo=github&amp;label=Release" alt="Latest release"></a>
+    <a href="#release-files"><img src="https://img.shields.io/badge/GHCR-Linux%20AMD64-2563A5?style=flat-square&amp;logo=docker&amp;logoColor=white" alt="Linux AMD64 container packages"></a>
+  </p>
+  <p>
     <a href="https://buymeacoffee.com/lucky_1uck">
       <img src="https://img.shields.io/badge/Support_the_project-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Support the project" width="260" height="40">
     </a>
   </p>
 </div>
+
+<a name="release-files"></a>
+
+## 📦 Release downloads
+
+[Release notes and files](https://github.com/Sunagatov/distributed_system/releases/latest) · [Image digests](https://github.com/Sunagatov/distributed_system/releases/download/v2026.12.15/images.lock.json) · [SHA256SUMS](https://github.com/Sunagatov/distributed_system/releases/download/v2026.12.15/SHA256SUMS)
+
+Download [compose.release.yaml](https://github.com/Sunagatov/distributed_system/releases/download/v2026.12.15/compose.release.yaml) and [release-init.sql](https://github.com/Sunagatov/distributed_system/releases/download/v2026.12.15/release-init.sql) into one directory. Set `DEMO_PASSWORD` to a fresh, disposable value. The release stack starts the four services and their dependencies with loopback-only ports.
+
+```sh
+docker compose -f compose.release.yaml pull
+docker compose -f compose.release.yaml up -d
+```
+
+**Linux AMD64 images** · [Customer](https://github.com/users/Sunagatov/packages/container/package/distributed-system-customer) · [Fraud](https://github.com/users/Sunagatov/packages/container/package/distributed-system-fraud) · [Notifications](https://github.com/users/Sunagatov/packages/container/package/distributed-system-notification) · [Eureka](https://github.com/users/Sunagatov/packages/container/package/distributed-system-eureka-server)
 
 ## 🔀 Follow the service boundaries
 
