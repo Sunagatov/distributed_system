@@ -4,8 +4,8 @@ services:
     container_name: postgres
     image: postgres
     environment:
-      POSTGRES_USER: zufarscode
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: ${SPRING_DATASOURCE_USERNAME:?}
+      POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?}
       PGDATA: /data/postgres
     volumes:
       - postgres:/data/postgres
@@ -20,7 +20,7 @@ services:
     image: dpage/pgadmin4
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-pgadmin4@pgadmin.org}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?}
       PGADMIN_CONFIG_SERVER_MODE: 'False'
     volumes:
       - pgadmin:/var/lib/pgadmin
@@ -37,7 +37,6 @@ services:
       - "9411:9411"
     networks:
       - spring
-      -
   rabbitmq:
     image: rabbitmq:3.9.11-management-alpine
     container_name: rabbitmq
