@@ -71,8 +71,8 @@ Java 17 · Spring Boot 2.7 · Spring Cloud · OpenFeign · PostgreSQL · RabbitM
 
 1. Install JDK 17, Maven and Docker Compose if using the supplied infrastructure.
 2. Review [docker-compose.yml](docker-compose.yml): it defines PostgreSQL, pgAdmin, RabbitMQ and Zipkin, not the Java applications.
-3. Remove the empty list item under `zipkin.networks` before using Compose; validate with `docker compose config`.
-4. Create the `customer`, `fraud` and `notification` PostgreSQL databases and align each module's datasource settings.
+3. Copy [.env.example](.env.example) to `.env`. Choose a dedicated local database username, a fresh unique database password and a separate pgAdmin password. Keep `.env` private; it is ignored by Git. Compose reads it automatically. Export the same `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` in your shell or IDE before starting the Java applications (Spring does not read `.env` itself). No database credentials have checked-in defaults. Validate Compose with `docker compose config --quiet` to avoid printing resolved secrets.
+4. Create the `customer`, `fraud` and `notification` PostgreSQL databases with that account and align each module's datasource URL if needed.
 5. Build the Maven reactor:
 
    ```bash
@@ -83,6 +83,12 @@ Java 17 · Spring Boot 2.7 · Spring Cloud · OpenFeign · PostgreSQL · RabbitM
 
 The service configurations use Hibernate `create-drop`. Use disposable local
 databases: their mapped schemas are created and dropped with the applications.
+
+Changing environment variables does not rotate credentials in an existing
+PostgreSQL volume or pgAdmin installation. If you used the former checked-in
+passwords, change them in the actual services (for PostgreSQL, use the interactive
+`psql` `\password` command) and update your private environment. Treat historical
+credentials as exposed: they remain in Git history. Do not reuse them elsewhere.
 
 ## API entry points
 
